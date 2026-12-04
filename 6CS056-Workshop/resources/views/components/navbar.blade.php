@@ -1,7 +1,10 @@
 <nav class="navbar">
-    <a href="{{ url('/') }}" class="brand">Training Institute</a>
+    <a href="{{ url('/') }}" class="brand">
+        Training Institute
+    </a>
 
     <div>
+        @auth
         <a
             href="{{ route('students.index') }}"
             class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
@@ -13,5 +16,24 @@
             class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
             Courses
         </a>
+
+        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+            @csrf
+
+            <button type="submit">
+                Log Out
+            </button>
+        </form>
+        @endauth
+
+        @guest
+        <a href="{{ route('register') }}">
+            Register
+        </a>
+
+        <a href="{{ route('login') }}">
+            Login
+        </a>
+        @endguest
     </div>
 </nav>
