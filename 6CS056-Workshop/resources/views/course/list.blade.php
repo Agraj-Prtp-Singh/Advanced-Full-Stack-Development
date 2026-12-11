@@ -4,6 +4,14 @@
     <a href="{{ route('courses.create') }}" class="btn">
         Create Course
     </a>
+    <div class="form-group">
+        <label for="course-search">Search Courses</label>
+
+        <input
+            type="search"
+            id="course-search"
+            placeholder="Search by course name...">
+    </div>
 
     <table>
         <thead>
@@ -18,7 +26,7 @@
             </tr>
         </thead>
 
-        <tbody>
+        <tbody id="course-results">
             @forelse($courses as $course)
             <tr>
                 <td>{{ $course->id }}</td>
@@ -43,4 +51,124 @@
             @endforelse
         </tbody>
     </table>
+    <script>
+        const searchInput = document.querySelector('#course-search');
+        const courseResults = document.querySelector('#course-results');
+
+        const searchUrl = "{{ route('courses.search') }}";
+
+        let courseController = null;
+
+        function escapeHtml(value) {
+            const element = document.createElement('span');
+            element.textContent = value ?? '';
+            return element.innerHTML;
+        }
+
+        async function searchCourses(search) {
+
+            // Abort the previous request
+            if (courseController) {
+                courseController.abort();
+            }
+
+            // Create a new controller
+            courseController = new AbortController();
+
+            try {
+
+                const params = new URLSearchParams({
+                    search: search
+                });
+
+                const response = await fetch(`${searchUrl}?${params}`, {
+                    signal: courseController.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch courses');
+                }
+
+                const courses = await response.json();
+
+                if (courses.length === 0) {
+                    courseResults.innerHTML = `
+                <tr>
+                    <td colspan="7">No courses found.</td>
+                </tr>
+            `;
+                    return;
+                }
+
+                courseResults.innerHTML = courses
+                    .map(course => buildTableRow(course))
+                    .join('');
+
+            } catch (error) {
+
+                // Handle cancelled requests separately
+                if (error.name === 'AbortError') {
+                    return;
+                }
+
+                console.error('Course search error:', error);
+
+                courseResults.innerHTML = `
+            <tr>
+                <td colspan="7">Unable to load courses.</td>
+            </tr>
+        `;
+            }
+        }
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function() {
+
+            // Cancel the previous timeout
+            clearTimeout(searchTimeout);
+
+            // Wait 400ms before searching
+            searchTimeout = setTimeout(() => {
+                searchCourses(this.value);
+            }, 400);
+
+        });
+
+        function buildTableRow(course) {
+            const csrfToken = document.querySelector(
+                'meta[name="csrf-token"]'
+            )?.getAttribute('content');
+
+            return `
+            <tr>
+                <td>${escapeHtml(course.id)}</td>
+                <td>${escapeHtml(course.name)}</td>
+                <td>${escapeHtml(course.duration)}</td>
+                <td>Rs. ${Number(course.fee).toFixed(2)}</td>
+                <td>${escapeHtml(course.difficulty)}</td>
+                <td>${course.is_active ? 'Yes' : 'No'}</td>
+                <td>
+                    <a href="/courses/${course.id}">View</a>
+                    <a href="/courses/${course.id}/edit">Edit</a>
+
+                    <form action="/courses/${course.id}"
+                        method="POST"
+                        class="inlineform"
+                        onsubmit="return confirm('Are you sure you want to delete this record?')">
+
+                        <input type="hidden" name="_token"
+                            value="${csrfToken}">
+
+                        <input type="hidden" name="_method"
+                            value="DELETE">
+
+                        <button type="submit" class="btn">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        `;
+        }
+    </script>
 </x-layouts.app>
