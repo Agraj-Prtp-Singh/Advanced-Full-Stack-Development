@@ -1,82 +1,95 @@
-<x-layouts.app>
-    <div class="max-w-md mx-auto mt-10">
+<x-layouts.app title="Register">
+    <div class="mx-auto mt-10 max-w-md">
+        <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
 
-        <h1 class="text-2xl font-bold mb-6">
-            Register
-        </h1>
-
-        <form action="{{ route('register') }}" method="POST">
-
-            @csrf
-
-            <div class="mb-4">
-                <label>Name</label>
-
-                <input
-                    type="text"
-                    name="name"
-                    value="{{ old('name') }}"
-                    required
-                    class="w-full border rounded p-2">
-
-                @error('name')
-                <p class="text-red-500">{{ $message }}</p>
-                @enderror
+            <div class="mb-6 text-center">
+                <h1 class="text-2xl font-bold text-gray-900">Create an Account</h1>
+                <p class="mt-2 text-sm text-gray-500">Register for the Training Institute.</p>
             </div>
 
-            <div class="mb-4">
-                <label>Email</label>
+            <form action="{{ route('register') }}" method="POST">
+                @csrf
 
-                <input
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    class="w-full border rounded p-2">
+                <div class="mb-5">
+                    <label for="name" class="mb-2 block text-sm font-medium text-gray-700">
+                        Name
+                    </label>
 
-                @error('email')
-                <p class="text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ old('name') }}"
+                        required
+                        class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
 
-            <div class="mb-4">
-                <label>Password</label>
+                    @error('name')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                <input
-                    type="password"
-                    name="password"
-                    required
-                    class="w-full border rounded p-2">
+                <div class="mb-5">
+                    <label for="email" class="mb-2 block text-sm font-medium text-gray-700">
+                        Email Address
+                    </label>
 
-                @error('password')
-                <p class="text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
 
-            <div class="mb-4">
-                <label>Confirm Password</label>
+                    @error('email')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                <input
-                    type="password"
-                    name="password_confirmation"
-                    required
-                    class="w-full border rounded p-2">
-            </div>
+                <div class="mb-5">
+                    <label for="password" class="mb-2 block text-sm font-medium text-gray-700">
+                        Password
+                    </label>
 
-            <button
-                type="submit"
-                class="bg-blue-600 text-white px-4 py-2 rounded">
-                Register
-            </button>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
 
-        </form>
+                    @error('password')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        <p class="mt-4">
-            Already have an account?
-            <a href="{{ route('login') }}" class="text-blue-600">
-                Login
-            </a>
-        </p>
+                <div class="mb-6">
+                    <label for="password_confirmation" class="mb-2 block text-sm font-medium text-gray-700">
+                        Confirm Password
+                    </label>
 
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        required
+                        class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 cursor-pointer">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-gray-600">
+                Already have an account?
+                <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:text-blue-800">
+                    Login
+                </a>
+            </p>
+
+        </div>
     </div>
 </x-layouts.app>
